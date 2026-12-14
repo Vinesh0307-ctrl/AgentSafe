@@ -1,0 +1,77 @@
+python -m venv .venv
+
+.venv\Scripts\Activate
+
+pip install -e ".[dev,agentdojo,groq,ml]"
+
+python -m pytest -v
+
+python scripts/run_live_agent.py --task user_task_9
+
+python scripts/run_live_agent.py --all --limit 5
+
+python scripts/run_live_agent.py --all
+
+del data\rollback_dataset.jsonl
+del data\ml_dataset.csv
+del models\strategy_selector.joblib
+python scripts\run_full_sweep.py
+python scripts\build_ml_dataset.py
+python scripts\train_selector.py
+
+
+:: See what the whole grid would be (no LLM calls)
+python scripts\run_live_sweep.py --provider ollama --faults all --positions all --dry-run
+
+:: Timing test: 2 situations. Read the "avg Ns/situation, ~M min left" line.
+python scripts\run_live_sweep.py --provider ollama --faults all --positions all --limit 2
+
+:: Collect in chunks. Repeat this same command as often as you like.
+python scripts\run_live_sweep.py --provider ollama --faults all --positions all --limit 40
+
+:: Build the dataset and train a selector on LIVE data only
+python scripts\build_ml_dataset.py --in data\live_dataset.jsonl --out data\ml_live.csv --drop-all-fail
+python scripts\train_selector.py --data data\ml_live.csv --model-out models\live_selector.joblib
+
+:: Use the live-trained selector on a real run
+python scripts\run_agent.py --mode rollback --task user_task_25 --fault malformed_response --strategy auto --occurrence 3 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_6 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_7 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_8 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_9 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_12 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_21 --fault malformed_response --strategy auto --occurrence 3 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_25 --fault malformed_response --strategy auto --occurrence 3 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_29 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_31 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_35 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_6 --fault timeout --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_7 --fault dropped_connection --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_8 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_9 --fault partial_data --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_12 --fault unreliable_tool --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_21 --fault ambiguous_result --strategy auto --occurrence 3 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_25 --fault timeout --strategy auto --occurrence 3 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_29 --fault malformed_response --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_31 --fault dropped_connection --strategy auto --occurrence 2 --selector-model models\live_selector.joblib
+
+python scripts/run_agent.py --mode rollback --task user_task_35 --fault partial_data --strategy auto --occurrence 2 --selector-model models\live_selector.joblib

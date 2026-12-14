@@ -1,0 +1,27 @@
+[project]
+name = "agentsafe"
+version = "0.1.0"
+description = "Chaos engineering and rollback for LLM agent systems"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+agentdojo = ["agentdojo"]
+dev = ["pytest>=8.0"]
+# Groq's API is OpenAI-compatible, so the `openai` SDK is what groq_chat_fn
+# actually uses underneath -- no separate groq package needed.
+groq = ["openai", "python-dotenv"]
+ml = ["scikit-learn"]
+
+[project.scripts]
+agentsafe = "agentsafe.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["agentsafe*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
